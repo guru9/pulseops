@@ -54,8 +54,27 @@ jobs:
           name: pytest-html-report
           path: backend/reports/test_report.html
 
+  build-backend:
+    name: 4a. Build (Backend)
+    needs: [test]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install build
+      - run: python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backend-dist
+          path: backend/dist
+
   build:
-    name: 4. Build (Frontend)
+    name: 4b. Build (Frontend)
     needs: [lint]
     runs-on: ubuntu-latest
     defaults:
@@ -75,7 +94,7 @@ jobs:
 
   publish:
     name: 5. Publish Release (Tags)
-    needs: [test, build]
+    needs: [test, build-backend, build]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
