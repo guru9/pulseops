@@ -1,5 +1,8 @@
+import logging
 from datetime import UTC, datetime
 from typing import Protocol
+
+logger = logging.getLogger(__name__)
 
 from app.models.events import EventIn
 from app.models.rules import IncidentOut, NotificationStatus, RuleOut, RuleType
@@ -60,6 +63,6 @@ async def notify_with_retry(notifier: Notifier, incident: IncidentOut, retries: 
         try:
             if await notifier.notify(incident):
                 return NotificationStatus.SENT
-        except Exception:
-            continue
+        except (ConnectionError, TimeoutError, RuntimeError) as exc:
+            logger.warning("Notification attempt failed for incident %s: %s", incident.id, exc)
     return NotificationStatus.FAILED

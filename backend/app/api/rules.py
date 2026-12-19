@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import Protocol
+from typing import Annotated, Protocol
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -61,17 +61,19 @@ def get_rule_incident_store() -> RuleIncidentStore:
 
 
 @router.post("/rules", status_code=status.HTTP_201_CREATED, response_model=RuleOut)
-async def create_rule(rule: RuleIn, store: RuleIncidentStore = Depends(get_rule_incident_store)) -> RuleOut:
+async def create_rule(
+    rule: RuleIn, store: Annotated[RuleIncidentStore, Depends(get_rule_incident_store)]
+) -> RuleOut:
     return await store.create_rule(rule)
 
 
 @router.get("/rules", response_model=list[RuleOut])
-async def list_rules(store: RuleIncidentStore = Depends(get_rule_incident_store)) -> list[RuleOut]:
+async def list_rules(store: Annotated[RuleIncidentStore, Depends(get_rule_incident_store)]) -> list[RuleOut]:
     return await store.list_rules()
 
 
 @router.get("/incidents", response_model=list[IncidentOut])
-async def list_incidents(store: RuleIncidentStore = Depends(get_rule_incident_store)) -> list[IncidentOut]:
+async def list_incidents(store: Annotated[RuleIncidentStore, Depends(get_rule_incident_store)]) -> list[IncidentOut]:
     return await store.list_incidents()
 
 
@@ -79,7 +81,7 @@ async def list_incidents(store: RuleIncidentStore = Depends(get_rule_incident_st
 async def patch_incident(
     incident_id: UUID,
     patch: IncidentPatch,
-    store: RuleIncidentStore = Depends(get_rule_incident_store),
+    store: Annotated[RuleIncidentStore, Depends(get_rule_incident_store)],
 ) -> IncidentOut:
     updated = await store.update_incident_status(incident_id, patch.status)
     if not updated:
