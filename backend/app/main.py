@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
 from app.api.events import router as events_router
+from app.api.rules import router as rules_router
 
 app = FastAPI(
     title="PulseOps API",
@@ -12,6 +13,7 @@ app = FastAPI(
 )
 
 app.include_router(events_router)
+app.include_router(rules_router)
 
 
 @app.get("/health", tags=["ops"])
