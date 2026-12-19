@@ -156,11 +156,8 @@ make sim         # Run the Python device simulator
 
 ### Screenshots
 
-#### 1. PulseOps Live Operations Dashboard (`http://localhost:4200/`)
-![PulseOps Live Operations Dashboard](docs/screenshots/dashboard.png)
-
-#### 2. PulseOps Dashboard — Active Rule Created (`Active Rules: 1`)
+#### 1. PulseOps Live Operations Dashboard — Active Rule (`Active Rules: 1`)
 ![PulseOps Dashboard with Active Rule](docs/screenshots/dashboard_with_rule.png)
 
-#### 3. FastAPI Swagger UI (`http://127.0.0.1:8000/docs`)
+#### 2. FastAPI Swagger UI (`http://127.0.0.1:8000/docs`)
 ![PulseOps Swagger UI](docs/screenshots/swagger.png)
