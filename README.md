@@ -92,13 +92,27 @@ Open `backend/reports/test_report.html` in any browser to view the full pass/fai
 
 ---
 
-## Tooling, Frameworks & Target Versions (Latest Stable)
+## Tooling, Frameworks & Verified Versions
 
-| Category | Tool / Package | Target Version |
+| Category | Tool / Package | Verified Version |
 | :--- | :--- | :--- |
-| **Runtime** | Python / Node.js | `3.14+` / `24+` |
-| **Backend** | `fastapi`, `uvicorn[standard]`, `pydantic` | Latest (`0.115+`, `2.10+`) |
-| **Database** | `postgres:17-alpine`, `psycopg[binary]`, `asyncpg` | PostgreSQL `17` / Latest drivers |
-| **Queue & Cache** | `redis:7-alpine`, `redis` (Python `asyncio`) | Redis `7+` / Latest client |
+| **Runtime** | Python / Node.js | `3.14.6` / `24.16.0` |
+| **Backend** | `fastapi`, `uvicorn[standard]`, `pydantic`, `pydantic-settings` | `0.168.3`, `0.58.0`, `2.14.4`, `2.16.4` |
+| **Database** | `postgres:17-alpine`, `psycopg[binary,pool]` | PostgreSQL `17` / `3.3.10` |
+| **Queue & Cache** | `redis:7-alpine`, `redis` (Python `asyncio`) | Redis `7` / `8.2.1` |
 | **Frontend** | `@angular/cli@latest`, `tailwindcss` | Angular `22+` (Standalone, Signals, Zoneless) |
-| **Testing & QA** | `pytest`, `pytest-asyncio`, `pytest-html`, `httpx`, `ruff` | Latest |
+| **Testing & QA** | `pytest`, `pytest-asyncio`, `pytest-html`, `httpx`, `ruff` | `9.2.0`, `1.5.0`, `4.2.0`, `0.29.0`, `0.17.8` |
+
+### Local Backend Setup & Test Report Commands
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+
+# Lint
+.venv/bin/ruff check .
+
+# Run tests & generate self-contained HTML report
+.venv/bin/pytest -v --html=reports/test_report.html --self-contained-html
+```
