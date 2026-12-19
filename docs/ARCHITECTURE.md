@@ -47,3 +47,29 @@ flowchart LR
 | **Notification Outage** | Notification delivery is decoupled from incident creation. Retries use exponential backoff; failures mark `notification_status = FAILED` without losing the incident. |
 | **Repeated Rule Matches** | Partial unique index on `(device_id, rule_id)` for active incidents increments `occurrence_count` instead of creating duplicate incidents. |
 | **Dashboard Disconnect** | SSE `EventSource` auto-reconnects; Angular tracks `lastEventId` and fetches missed events via `GET /api/v1/events?since=...`. |
+
+---
+
+## 4. API Payload & Schema Snippets
+
+### Event Ingestion (`POST /api/v1/events`)
+```json
+{
+  "event_id": "550e8400-e29b-41d4-a716-446655440000",
+  "device_id": "sim-dev-01",
+  "event_type": "telemetry",
+  "timestamp": "2026-12-19T09:00:00Z",
+  "payload": { "temperature": 92.5, "battery": 88 }
+}
+```
+
+### Rule Creation (`POST /api/v1/rules`)
+```json
+{
+  "name": "High Temperature Alert",
+  "rule_type": "THRESHOLD",
+  "condition": { "field": "temperature", "op": ">", "value": 80 },
+  "severity": "HIGH",
+  "enabled": true
+}
+```
