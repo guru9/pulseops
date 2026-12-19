@@ -38,6 +38,7 @@ export class App implements OnInit {
   readonly incidents = signal<Incident[]>([]);
   readonly newRuleName = signal('High Temperature Alert');
   readonly newRuleThreshold = signal(80);
+  readonly newRuleSeverity = signal<'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'>('HIGH');
 
   readonly openIncidentsCount = computed(
     () => this.incidents().filter((i) => i.status === 'OPEN').length
@@ -72,7 +73,7 @@ export class App implements OnInit {
         name: this.newRuleName(),
         rule_type: 'THRESHOLD',
         condition: { field: 'temperature', op: '>', value: this.newRuleThreshold() },
-        severity: 'HIGH',
+        severity: this.newRuleSeverity(),
       }),
     });
     if (res.ok) {
