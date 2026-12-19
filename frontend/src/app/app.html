@@ -41,7 +41,7 @@
       </div>
       @for (rule of rules(); track rule.id) {
         <div style="padding: 10px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between;">
-          <span><strong>{{ rule.name }}</strong> ({{ rule.rule_type }})</span>
+          <span><strong>{{ rule.name }}</strong> ({{ rule.rule_type }} {{ rule.condition['op'] }} {{ rule.condition['value'] }})</span>
           <span style="color: #64748b; font-size: 13px;">{{ rule.severity }}</span>
         </div>
       } @empty {
