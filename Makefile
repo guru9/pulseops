@@ -17,3 +17,6 @@ run:
 
 sim:
 	cd simulator && ../backend/.venv/bin/python simulator.py --devices 3 --interval 1.5 --cycles 5
+
+sim-offline:
+	curl -s -X POST http://127.0.0.1:8000/api/v1/devices/sim-dev-01/offline

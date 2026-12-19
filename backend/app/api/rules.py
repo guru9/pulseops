@@ -79,6 +79,15 @@ async def list_devices() -> list[dict[str, str]]:
     return list(_default_store.devices.values())
 
 
+@router.post("/devices/{device_id}/offline")
+async def mark_device_offline(device_id: str) -> dict[str, str]:
+    dev = _default_store.devices.get(device_id)
+    if not dev:
+        raise HTTPException(status_code=404, detail="Device not found")
+    dev["status"] = "OFFLINE"
+    return dev
+
+
 @router.get("/incidents", response_model=list[IncidentOut])
 async def list_incidents(store: Annotated[RuleIncidentStore, Depends(get_rule_incident_store)]) -> list[IncidentOut]:
     return await store.list_incidents()
