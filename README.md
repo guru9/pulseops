@@ -120,8 +120,8 @@ pip install -e ".[dev]"
 ### Local Frontend Setup & Serve (Angular)
 ```bash
 cd frontend
-npm ci
-npm start        # Serves dashboard at http://localhost:4200/
+npm ci           # Clean, deterministic install from package-lock.json
+npm start        # Serves live dashboard at http://localhost:4200/
 ```
 
 ---
