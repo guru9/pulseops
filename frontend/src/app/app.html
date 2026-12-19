@@ -65,7 +65,7 @@
     <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
       <div style="border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 14px;">
         <h2 style="margin: 0; font-size: 18px;">Incidents</h2>
-        <p style="margin: 4px 0 0; color: #64748b; font-size: 13px;">Deduplicated alerts triggered by active rules (Acknowledge or Resolve)</p>
+        <p style="margin: 4px 0 0; color: #64748b; font-size: 13px;">Deduplicated alerts triggered by new events (run <code>make sim</code> after adding rules, then Refresh)</p>
       </div>
       @for (inc of incidents(); track inc.id) {
         <div style="padding: 10px; border-bottom: 1px solid #f1f5f9;">
