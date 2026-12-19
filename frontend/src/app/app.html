@@ -70,7 +70,10 @@
       @for (inc of incidents(); track inc.id) {
         <div style="padding: 10px; border-bottom: 1px solid #f1f5f9;">
           <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span style="font-weight: 600; font-size: 14px; color: #1e293b;">{{ inc.device_id }} — {{ inc.summary }}</span>
+            <div>
+              <div style="font-weight: 600; font-size: 14px; color: #0f172a;">{{ inc.device_id }}</div>
+              <div style="font-size: 13px; color: #475569; margin-top: 2px;">{{ inc.summary }}</div>
+            </div>
             <span
               [style.background]="inc.status === 'OPEN' ? '#fee2e2' : inc.status === 'ACKNOWLEDGED' ? '#fef3c7' : '#dcfce7'"
               [style.color]="inc.status === 'OPEN' ? '#991b1b' : inc.status === 'ACKNOWLEDGED' ? '#92400e' : '#166534'"
