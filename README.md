@@ -135,7 +135,7 @@ make test        # Run pytest -v
 make report      # Run pytest & generate backend/reports/test_report.html
 make lint        # Run ruff check .
 make run         # Start FastAPI server on http://127.0.0.1:8000 (Swagger at /docs)
-make sim         # Run the Python device simulator
+make sim         # Stream 3 simulated devices (sim-dev-01..03) & trigger incidents; click Refresh on dashboard
 ```
 
 ## Implementation Steps & Branch Status
