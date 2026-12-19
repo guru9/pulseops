@@ -8,6 +8,7 @@ from app.models.rules import (
     IncidentOut,
     IncidentPatch,
     IncidentStatus,
+    NotificationStatus,
     RuleIn,
     RuleOut,
 )
@@ -87,3 +88,41 @@ async def patch_incident(
     if not updated:
         raise HTTPException(status_code=404, detail="Incident not found")
     return updated
+
+
+def evaluate_and_record_incidents(event) -> None:
+    """Evaluate active rules against an ingested event and create/update deduplicated incidents."""
+    from app.services.rule_engine import evaluate_rule_on_event
+
+    now = datetime.now(UTC)
+    for rule in _default_store.rules:
+        matched, reason = evaluate_rule_on_event(rule, event)
+        if not matched:
+            continue
+        existing = next(
+            (
+                inc
+                for inc in _default_store.incidents.values()
+                if inc.device_id == event.device_id
+                and inc.rule_id == rule.id
+                and inc.status in (IncidentStatus.OPEN, IncidentStatus.ACKNOWLEDGED)
+            ),
+            None,
+        )
+        if existing:
+            existing.occurrence_count += 1
+            existing.last_triggered_at = now
+        else:
+            inc_id = uuid4()
+            _default_store.incidents[inc_id] = IncidentOut(
+                id=inc_id,
+                device_id=event.device_id,
+                rule_id=rule.id,
+                status=IncidentStatus.OPEN,
+                severity=rule.severity,
+                summary=f"{rule.name}: {reason}",
+                occurrence_count=1,
+                notification_status=NotificationStatus.SENT,
+                first_triggered_at=now,
+                last_triggered_at=now,
+            )

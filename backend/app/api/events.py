@@ -5,6 +5,7 @@ import psycopg
 import redis.asyncio as aioredis
 from fastapi import APIRouter, Depends, status
 
+from app.api.rules import evaluate_and_record_incidents
 from app.models.events import BatchEventIn, EventIn, EventIngestResponse
 from app.services.ingestion import (
     EventStore,
@@ -39,6 +40,8 @@ async def ingest_single_event(
     publisher: Annotated[StreamPublisher, Depends(get_stream_publisher)],
 ) -> EventIngestResponse:
     accepted, duplicates, stream_ids = await ingest_events([event], store, publisher)
+    if accepted > 0:
+        evaluate_and_record_incidents(event)
     return EventIngestResponse(accepted=accepted, duplicates=duplicates, stream_ids=stream_ids)
 
 
@@ -49,4 +52,7 @@ async def ingest_batch_events(
     publisher: Annotated[StreamPublisher, Depends(get_stream_publisher)],
 ) -> EventIngestResponse:
     accepted, duplicates, stream_ids = await ingest_events(batch.events, store, publisher)
+    if accepted > 0:
+        for ev in batch.events:
+            evaluate_and_record_incidents(ev)
     return EventIngestResponse(accepted=accepted, duplicates=duplicates, stream_ids=stream_ids)
