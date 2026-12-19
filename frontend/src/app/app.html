@@ -1,0 +1,70 @@
+<div style="font-family: system-ui, -apple-system, sans-serif; max-width: 1100px; margin: 0 auto; padding: 24px; color: #0f172a;">
+  <header style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 24px;">
+    <div>
+      <h1 style="margin: 0; font-size: 24px;">PulseOps — Live Operations Dashboard</h1>
+      <p style="margin: 4px 0 0; color: #64748b; font-size: 14px;">Angular Standalone • Signals • Zoneless</p>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: center;">
+      <span [style.background]="connected() ? '#dcfce7' : '#fee2e2'" [style.color]="connected() ? '#166534' : '#991b1b'" style="padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;">
+        {{ connected() ? '● Live' : '○ Disconnected' }}
+      </span>
+      <button (click)="refreshAll()" style="padding: 6px 14px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; cursor: pointer;">
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <section style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px;">
+    <div style="padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+      <div style="color: #64748b; font-size: 13px;">Open Incidents</div>
+      <div style="font-size: 28px; font-weight: 700; margin-top: 4px;">{{ openIncidentsCount() }}</div>
+    </div>
+    <div style="padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+      <div style="color: #64748b; font-size: 13px;">Active Rules</div>
+      <div style="font-size: 28px; font-weight: 700; margin-top: 4px;">{{ activeRulesCount() }}</div>
+    </div>
+    <div style="padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;">
+      <div style="color: #64748b; font-size: 13px;">Total Incidents</div>
+      <div style="font-size: 28px; font-weight: 700; margin-top: 4px;">{{ incidents().length }}</div>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+    <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
+      <h2 style="margin-top: 0; font-size: 18px;">Rules</h2>
+      <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+        <input [ngModel]="newRuleName()" (ngModelChange)="newRuleName.set($event)" placeholder="Rule name" style="flex: 1; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+        <input type="number" [ngModel]="newRuleThreshold()" (ngModelChange)="newRuleThreshold.set($event)" style="width: 70px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
+        <button (click)="createThresholdRule()" style="padding: 6px 14px; background: #2563eb; color: #fff; border: none; border-radius: 6px; cursor: pointer;">
+          Add Rule
+        </button>
+      </div>
+      @for (rule of rules(); track rule.id) {
+        <div style="padding: 10px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between;">
+          <span><strong>{{ rule.name }}</strong> ({{ rule.rule_type }})</span>
+          <span style="color: #64748b; font-size: 13px;">{{ rule.severity }}</span>
+        </div>
+      } @empty {
+        <p style="color: #94a3b8; font-size: 14px;">No rules configured yet.</p>
+      }
+    </div>
+
+    <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
+      <h2 style="margin-top: 0; font-size: 18px;">Incidents</h2>
+      @for (inc of incidents(); track inc.id) {
+        <div style="padding: 10px; border-bottom: 1px solid #f1f5f9;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <strong>{{ inc.device_id }} — {{ inc.summary }}</strong>
+            <span style="font-size: 12px; padding: 2px 8px; border-radius: 4px; background: #fef3c7; color: #92400e;">{{ inc.status }}</span>
+          </div>
+          <div style="margin-top: 8px; display: flex; gap: 8px;">
+            <button (click)="updateIncident(inc.id, 'ACKNOWLEDGED')" style="font-size: 12px; padding: 4px 10px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; cursor: pointer;">Acknowledge</button>
+            <button (click)="updateIncident(inc.id, 'RESOLVED')" style="font-size: 12px; padding: 4px 10px; border: 1px solid #cbd5e1; border-radius: 4px; background: #fff; cursor: pointer;">Resolve</button>
+          </div>
+        </div>
+      } @empty {
+        <p style="color: #94a3b8; font-size: 14px;">No active incidents.</p>
+      }
+    </div>
+  </section>
+</div>

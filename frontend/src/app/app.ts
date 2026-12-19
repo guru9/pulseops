@@ -1,0 +1,93 @@
+import { Component, computed, OnInit, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+
+interface Rule {
+  id: string;
+  name: string;
+  rule_type: 'THRESHOLD' | 'EVENT_TYPE' | 'HEARTBEAT';
+  severity: string;
+  enabled: boolean;
+  condition: Record<string, unknown>;
+}
+
+interface Incident {
+  id: string;
+  device_id: string;
+  rule_id: string;
+  status: 'OPEN' | 'ACKNOWLEDGED' | 'RESOLVED';
+  severity: string;
+  summary: string;
+  occurrence_count: number;
+  notification_status: string;
+  last_triggered_at: string;
+}
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './app.html',
+  styleUrl: './app.css',
+})
+export class App implements OnInit {
+  private readonly apiBase = 'http://127.0.0.1:8000/api/v1';
+
+  readonly connected = signal(true);
+  readonly rules = signal<Rule[]>([]);
+  readonly incidents = signal<Incident[]>([]);
+  readonly newRuleName = signal('High Temperature Alert');
+  readonly newRuleThreshold = signal(80);
+
+  readonly openIncidentsCount = computed(
+    () => this.incidents().filter((i) => i.status === 'OPEN').length
+  );
+  readonly activeRulesCount = computed(
+    () => this.rules().filter((r) => r.enabled).length
+  );
+
+  ngOnInit(): void {
+    this.refreshAll();
+  }
+
+  async refreshAll(): Promise<void> {
+    try {
+      const [rulesRes, incRes] = await Promise.all([
+        fetch(`${this.apiBase}/rules`),
+        fetch(`${this.apiBase}/incidents`),
+      ]);
+      if (rulesRes.ok) this.rules.set(await rulesRes.json());
+      if (incRes.ok) this.incidents.set(await incRes.json());
+      this.connected.set(true);
+    } catch {
+      this.connected.set(false);
+    }
+  }
+
+  async createThresholdRule(): Promise<void> {
+    const res = await fetch(`${this.apiBase}/rules`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: this.newRuleName(),
+        rule_type: 'THRESHOLD',
+        condition: { field: 'temperature', op: '>', value: this.newRuleThreshold() },
+        severity: 'HIGH',
+      }),
+    });
+    if (res.ok) {
+      await this.refreshAll();
+    }
+  }
+
+  async updateIncident(id: string, status: 'ACKNOWLEDGED' | 'RESOLVED'): Promise<void> {
+    const res = await fetch(`${this.apiBase}/incidents/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status }),
+    });
+    if (res.ok) {
+      await this.refreshAll();
+    }
+  }
+}
