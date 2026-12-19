@@ -1,4 +1,4 @@
-import { Component, computed, OnInit, signal } from '@angular/core';
+import { Component, computed, OnDestroy, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -36,8 +36,9 @@ interface Device {
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App implements OnInit {
+export class App implements OnInit, OnDestroy {
   private readonly apiBase = 'http://127.0.0.1:8000/api/v1';
+  private pollTimer: ReturnType<typeof setInterval> | null = null;
 
   readonly connected = signal(true);
   readonly loading = signal(false);
@@ -57,6 +58,11 @@ export class App implements OnInit {
 
   ngOnInit(): void {
     this.refreshAll();
+    this.pollTimer = setInterval(() => this.refreshAll(), 3000);
+  }
+
+  ngOnDestroy(): void {
+    if (this.pollTimer) clearInterval(this.pollTimer);
   }
 
   async refreshAll(): Promise<void> {
