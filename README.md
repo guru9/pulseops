@@ -153,3 +153,7 @@ make sim         # Run the Python device simulator
 - **Pytest HTML Test Report**: [backend/reports/test_report.html](backend/reports/test_report.html) (`10 passed`)
 - **Test Case Inventory**: [docs/TEST_CASES.md](docs/TEST_CASES.md)
 - **GitHub Actions CI/CD**: [PulseOps CI/CD](https://github.com/guru9/pulseops/actions) ([docs/CI_CD.md](docs/CI_CD.md))
+
+### Screenshots
+![PulseOps Live Operations Dashboard](docs/screenshots/dashboard.png)
+![PulseOps Swagger UI](docs/screenshots/swagger.png)
