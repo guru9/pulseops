@@ -36,3 +36,24 @@ The client operates a fleet of devices across multiple locations that continuous
 ### Device-to-Platform Protocol: HTTP/HTTPS `POST` (Single + Batch)
 - **Why**: Works cleanly through NATs/firewalls, supports `202 Accepted` / `429 Too Many Requests` backpressure, and makes offline buffering + batch replay trivial.
 - **Alternative**: MQTT (better for constrained hardware, but adds broker auth/ACL complexity).
+
+---
+
+## 3. Granular Requirement-to-Solution Matrix (From PDF)
+
+| PDF Requirement | PulseOps Implementation |
+| :--- | :--- |
+| **Events contain source, timestamp, type, payload** | `EventIn` Pydantic schema: `event_id`, `device_id`, `timestamp`, `event_type`, `payload` |
+| **Out-of-order events** | Dual timestamps (`timestamp` vs `received_at`) + `GREATEST(last_seen_at, timestamp)` |
+| **Duplicate events** | `event_id` PK + `INSERT ... ON CONFLICT DO NOTHING` + `202 Accepted` |
+| **Disconnecting & reconnecting devices** | `HEARTBEAT` rule sweeper + `ONLINE`/`OFFLINE` status + batch replay endpoint |
+| **Sudden bursts** | `POST /events/batch` + Redis Stream decoupling + `429` backpressure |
+| **Malformed payloads** | Pydantic v2 strict validation → `422 Unprocessable Entity` |
+| **Threshold, Silence & Event-Type rules** | `THRESHOLD`, `HEARTBEAT`, and `EVENT_TYPE` evaluators in `worker` |
+| **No uncontrolled duplicate incidents** | Partial unique index on `(device_id, rule_id)` for `OPEN`/`ACKNOWLEDGED` |
+| **Live dashboard without refresh + reconnect** | Angular Signals + Zoneless + SSE (`EventSource`) + `since` backfill |
+| **Acknowledge & resolve incidents** | `PATCH /api/v1/incidents/{id}` (`ACKNOWLEDGED` / `RESOLVED`) |
+| **External notification failure** | Async notifier with exponential backoff + `notification_status = FAILED` |
+| **Worker restart** | Redis Streams `XREADGROUP` + `XAUTOCLAIM` + DLQ |
+| **Operational visibility & auditability** | `/health`, `/ready`, JSON logs, `rule_evaluations` table |
+| **Lightweight device simulator** | `simulator/simulator.py` with offline buffer, replay & duplicate injection |
