@@ -157,3 +157,4 @@ make sim         # Run the Python device simulator
 ### Screenshots
 ![PulseOps Live Operations Dashboard](docs/screenshots/dashboard.png)
 ![PulseOps Swagger UI](docs/screenshots/swagger.png)
+![PulseOps Dashboard with Active Rule](docs/screenshots/dashboard_with_rule.png)
