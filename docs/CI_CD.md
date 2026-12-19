@@ -1,12 +1,17 @@
 # CI/CD & Versioning (`v0.1.0`)
 
-## GitHub Actions (`.github/workflows/ci.yml`)
-Triggered on every push to `main` or `feat/**` and on pull requests to `main`:
-1. **`backend-ci`**: Installs Python `3.13` + `.[dev]`, runs `ruff check .`, runs `pytest -v --html=reports/test_report.html --self-contained-html`, and uploads `pytest-html-report` as a workflow artifact.
-2. **`frontend-ci`**: Installs Node `24`, runs `npm ci`, and verifies `npm run build` for the Angular dashboard.
+## GitHub Actions Stages (`.github/workflows/ci.yml`)
+Triggered on `push` (`main`, `feat/**`, `v*` tags) and `pull_request` (`main`):
+
+1. **Lint (`lint`)**: Runs `ruff check .` on `backend/`.
+2. **Security Audit (`audit`)**: Runs `npm audit --audit-level=high` on `frontend/`.
+3. **Test & Report (`test`)**: Runs `pytest -v --html=reports/test_report.html --self-contained-html` and uploads `pytest-html-report`.
+4. **Build (`build`)**: Runs `npm ci && npm run build` on `frontend/` and uploads `frontend-dist`.
+5. **Publish (`publish`)**: On `v*` tags, creates a GitHub Release with auto-generated release notes.
 
 ## Release Tagging
 ```bash
-git tag -a v0.1.0 -m "PulseOps v0.1.0"
-git push -u origin --all --tags
+git tag -a v0.1.1 -m "PulseOps v0.1.1"
+git push origin main
+git push origin --tags
 ```

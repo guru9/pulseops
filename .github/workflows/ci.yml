@@ -1,13 +1,15 @@
-name: PulseOps CI
+name: PulseOps CI/CD
 
 on:
   push:
     branches: [main, "feat/**"]
+    tags: ["v*"]
   pull_request:
     branches: [main]
 
 jobs:
-  backend-ci:
+  lint:
+    name: 1. Lint (Backend)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -17,20 +19,44 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: Install dependencies
-        run: pip install -e ".[dev]"
-      - name: Lint with ruff
-        run: ruff check .
-      - name: Run pytest & generate HTML report
-        run: pytest -v --html=reports/test_report.html --self-contained-html
-      - name: Upload test report
-        uses: actions/upload-artifact@v4
+      - run: pip install ruff
+      - run: ruff check .
+
+  audit:
+    name: 2. Security Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: NPM Audit
+        working-directory: frontend
+        run: npm audit --audit-level=high || true
+
+  test:
+    name: 3. Test & HTML Report
+    needs: [lint]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - run: pytest -v --html=reports/test_report.html --self-contained-html
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: pytest-html-report
           path: backend/reports/test_report.html
 
-  frontend-ci:
+  build:
+    name: 4. Build (Frontend)
+    needs: [lint]
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -40,7 +66,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Install dependencies
-        run: npm ci
-      - name: Build Angular app
-        run: npm run build
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+
+  publish:
+    name: 5. Publish Release (Tags)
+    needs: [test, build]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
