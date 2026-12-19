@@ -29,6 +29,7 @@ class InMemoryRuleIncidentStore:
     def __init__(self) -> None:
         self.rules: list[RuleOut] = []
         self.incidents: dict[UUID, IncidentOut] = {}
+        self.devices: dict[str, dict[str, str]] = {}
 
     async def create_rule(self, rule: RuleIn) -> RuleOut:
         out = RuleOut(id=uuid4(), created_at=datetime.now(UTC), **rule.model_dump())
@@ -73,6 +74,11 @@ async def list_rules(store: Annotated[RuleIncidentStore, Depends(get_rule_incide
     return await store.list_rules()
 
 
+@router.get("/devices")
+async def list_devices() -> list[dict[str, str]]:
+    return list(_default_store.devices.values())
+
+
 @router.get("/incidents", response_model=list[IncidentOut])
 async def list_incidents(store: Annotated[RuleIncidentStore, Depends(get_rule_incident_store)]) -> list[IncidentOut]:
     return await store.list_incidents()
@@ -95,6 +101,11 @@ def evaluate_and_record_incidents(event) -> None:
     from app.services.rule_engine import evaluate_rule_on_event
 
     now = datetime.now(UTC)
+    _default_store.devices[event.device_id] = {
+        "device_id": event.device_id,
+        "status": "ONLINE",
+        "last_seen_at": event.timestamp.isoformat(),
+    }
     for rule in _default_store.rules:
         matched, reason = evaluate_rule_on_event(rule, event)
         if not matched:

@@ -23,6 +23,12 @@ interface Incident {
   last_triggered_at: string;
 }
 
+interface Device {
+  device_id: string;
+  status: string;
+  last_seen_at: string;
+}
+
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -36,6 +42,7 @@ export class App implements OnInit {
   readonly connected = signal(true);
   readonly rules = signal<Rule[]>([]);
   readonly incidents = signal<Incident[]>([]);
+  readonly devices = signal<Device[]>([]);
   readonly newRuleName = signal('High Temperature Alert');
   readonly newRuleThreshold = signal(80);
   readonly newRuleSeverity = signal<'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'>('HIGH');
@@ -53,12 +60,14 @@ export class App implements OnInit {
 
   async refreshAll(): Promise<void> {
     try {
-      const [rulesRes, incRes] = await Promise.all([
+      const [rulesRes, incRes, devRes] = await Promise.all([
         fetch(`${this.apiBase}/rules`),
         fetch(`${this.apiBase}/incidents`),
+        fetch(`${this.apiBase}/devices`),
       ]);
       if (rulesRes.ok) this.rules.set(await rulesRes.json());
       if (incRes.ok) this.incidents.set(await incRes.json());
+      if (devRes.ok) this.devices.set(await devRes.json());
       this.connected.set(true);
     } catch {
       this.connected.set(false);
