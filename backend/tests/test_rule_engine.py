@@ -120,3 +120,35 @@ def test_rules_api_create_and_list():
     list_res = client.get("/api/v1/rules")
     assert list_res.status_code == 200
     assert len(list_res.json()) >= 1
+
+
+def test_incident_lifecycle_acknowledge_and_resolve():
+    from app.api.rules import _default_store
+
+    now = datetime.now(UTC)
+    inc_id = uuid4()
+    _default_store.incidents[inc_id] = IncidentOut(
+        id=inc_id,
+        device_id="dev-01",
+        rule_id=uuid4(),
+        status=IncidentStatus.OPEN,
+        severity=Severity.HIGH,
+        summary="High temp",
+        occurrence_count=1,
+        notification_status=NotificationStatus.SENT,
+        first_triggered_at=now,
+        last_triggered_at=now,
+    )
+
+    ack_res = client.patch(f"/api/v1/incidents/{inc_id}", json={"status": "ACKNOWLEDGED"})
+    assert ack_res.status_code == 200
+    assert ack_res.json()["status"] == "ACKNOWLEDGED"
+    assert ack_res.json()["acknowledged_at"] is not None
+
+    res_res = client.patch(f"/api/v1/incidents/{inc_id}", json={"status": "RESOLVED"})
+    assert res_res.status_code == 200
+    assert res_res.json()["status"] == "RESOLVED"
+    assert res_res.json()["resolved_at"] is not None
+
+    missing_res = client.patch(f"/api/v1/incidents/{uuid4()}", json={"status": "RESOLVED"})
+    assert missing_res.status_code == 404
