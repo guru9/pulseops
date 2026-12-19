@@ -89,3 +89,16 @@ Open `backend/reports/test_report.html` in any browser to view the full pass/fai
 - [Architecture & Failure Handling](docs/ARCHITECTURE.md)
 - [Deployment, Monitoring & Scaling](docs/DEPLOYMENT.md)
 - [Step-by-Step Implementation Plan](docs/IMPLEMENTATION_PLAN.md)
+
+---
+
+## Tooling, Frameworks & Target Versions (Latest Stable)
+
+| Category | Tool / Package | Target Version |
+| :--- | :--- | :--- |
+| **Runtime** | Python / Node.js | `3.14+` / `24+` |
+| **Backend** | `fastapi`, `uvicorn[standard]`, `pydantic` | Latest (`0.115+`, `2.10+`) |
+| **Database** | `postgres:17-alpine`, `psycopg[binary]`, `asyncpg` | PostgreSQL `17` / Latest drivers |
+| **Queue & Cache** | `redis:7-alpine`, `redis` (Python `asyncio`) | Redis `7+` / Latest client |
+| **Frontend** | `@angular/cli@latest`, `tailwindcss` | Angular `22+` (Standalone, Signals, Zoneless) |
+| **Testing & QA** | `pytest`, `pytest-asyncio`, `pytest-html`, `httpx`, `ruff` | Latest |
