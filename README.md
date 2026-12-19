@@ -116,3 +116,24 @@ pip install -e ".[dev]"
 # Run tests & generate self-contained HTML report
 .venv/bin/pytest -v --html=reports/test_report.html --self-contained-html
 ```
+
+---
+
+## Monorepo Root Commands (`Makefile`)
+
+Run directly from `pulseops/`:
+```bash
+make test-list   # List all 9 pytest test cases
+make test        # Run pytest -v
+make report      # Run pytest & generate backend/reports/test_report.html
+make lint        # Run ruff check .
+make run         # Start FastAPI server on http://127.0.0.1:8000 (Swagger at /docs)
+make sim         # Run the Python device simulator
+```
+
+## Implementation Steps & Branch Status
+- **Step 1** (`feat/step-1-infra-db`) — Docker Compose, PostgreSQL 17 schema, FastAPI `/health` & `/ready` (**Done & Merged**)
+- **Step 2** (`feat/step-2-ingestion-api`) — Idempotent event ingestion, batch endpoint, out-of-order safety (**Done & Merged**)
+- **Step 3** (`feat/step-3-rule-engine`) — Rule engine (`THRESHOLD`, `EVENT_TYPE`, `HEARTBEAT`), incident API, notification retry (**Done & Merged**)
+- **Step 4** (`feat/step-4-angular-dashboard`) — Angular (Standalone, Signals, Zoneless, Tailwind) dashboard (**Pending**)
+- **Step 5** (`feat/step-5-simulator-tests`) — Lightweight device simulator + `TEST_CASES.md` (**Done & Merged**)
