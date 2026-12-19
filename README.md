@@ -137,3 +137,12 @@ make sim         # Run the Python device simulator
 - **Step 3** (`feat/step-3-rule-engine`) — Rule engine (`THRESHOLD`, `EVENT_TYPE`, `HEARTBEAT`), incident API, notification retry (**Done & Merged**)
 - **Step 4** (`feat/step-4-angular-dashboard`) — Angular (Standalone, Signals, Zoneless, Tailwind) dashboard (**Pending**)
 - **Step 5** (`feat/step-5-simulator-tests`) — Lightweight device simulator + `TEST_CASES.md` (**Done & Merged**)
+
+---
+
+## Verification, Reports & Live Links
+- **Live Operations Dashboard**: `http://localhost:4200/` (Angular Standalone + Signals + Zoneless)
+- **Swagger / OpenAPI Docs**: `http://127.0.0.1:8000/docs`
+- **Pytest HTML Test Report**: [backend/reports/test_report.html](backend/reports/test_report.html) (`10 passed`)
+- **Test Case Inventory**: [docs/TEST_CASES.md](docs/TEST_CASES.md)
+- **GitHub Actions CI/CD**: [PulseOps CI/CD](https://github.com/guru9/pulseops/actions) ([docs/CI_CD.md](docs/CI_CD.md))
