@@ -9,7 +9,7 @@ on:
 
 jobs:
   lint:
-    name: Lint (Backend)
+    name: 1a. Lint (Backend)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -23,7 +23,7 @@ jobs:
       - run: ruff check .
 
   lint-frontend:
-    name: Lint (Frontend)
+    name: 1b. Lint (Frontend)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -37,7 +37,7 @@ jobs:
       - run: npx tsc --noEmit
 
   audit:
-    name: Security Audit
+    name: 2. Security Audit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -49,7 +49,7 @@ jobs:
         run: npm audit --audit-level=high || true
 
   test:
-    name: Test & HTML Report
+    name: 3. Test & HTML Report
     needs: [lint]
     runs-on: ubuntu-latest
     defaults:
@@ -69,7 +69,7 @@ jobs:
           path: backend/reports/test_report.html
 
   build-backend:
-    name: Build (Backend)
+    name: 4a. Build (Backend)
     needs: [test]
     runs-on: ubuntu-latest
     defaults:
@@ -88,7 +88,7 @@ jobs:
           path: backend/dist
 
   build:
-    name: Build (Frontend)
+    name: 4b. Build (Frontend)
     needs: [lint-frontend]
     runs-on: ubuntu-latest
     defaults:
@@ -107,7 +107,7 @@ jobs:
           path: frontend/dist
 
   publish:
-    name: Publish Release (Tags)
+    name: 5. Publish Release (Tags)
     needs: [test, build-backend, build]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
