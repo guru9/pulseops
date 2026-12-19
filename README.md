@@ -136,6 +136,7 @@ make report      # Run pytest & generate backend/reports/test_report.html
 make lint        # Run ruff check .
 make run         # Start FastAPI server on http://127.0.0.1:8000 (Swagger at /docs)
 make sim         # Stream 3 simulated devices (sim-dev-01..03) & trigger incidents; click Refresh on dashboard
+make sim-offline # Mark sim-dev-01 as OFFLINE (run after make sim, then click Refresh on dashboard)
 ```
 
 ## Implementation Steps & Branch Status
