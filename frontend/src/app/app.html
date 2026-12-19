@@ -8,8 +8,8 @@
       <span [style.background]="connected() ? '#dcfce7' : '#fee2e2'" [style.color]="connected() ? '#166534' : '#991b1b'" style="padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;">
         {{ connected() ? '● Live' : '○ Disconnected' }}
       </span>
-      <button (click)="refreshAll()" style="padding: 6px 14px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; cursor: pointer;">
-        Refresh
+      <button (click)="refreshAll()" [disabled]="loading()" style="padding: 6px 14px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; cursor: pointer;">
+        {{ loading() ? 'Refreshing...' : 'Refresh' }}
       </button>
     </div>
   </header>

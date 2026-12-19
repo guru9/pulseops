@@ -40,6 +40,7 @@ export class App implements OnInit {
   private readonly apiBase = 'http://127.0.0.1:8000/api/v1';
 
   readonly connected = signal(true);
+  readonly loading = signal(false);
   readonly rules = signal<Rule[]>([]);
   readonly incidents = signal<Incident[]>([]);
   readonly devices = signal<Device[]>([]);
@@ -59,6 +60,7 @@ export class App implements OnInit {
   }
 
   async refreshAll(): Promise<void> {
+    this.loading.set(true);
     try {
       const [rulesRes, incRes, devRes] = await Promise.all([
         fetch(`${this.apiBase}/rules`),
@@ -71,6 +73,8 @@ export class App implements OnInit {
       this.connected.set(true);
     } catch {
       this.connected.set(false);
+    } finally {
+      this.loading.set(false);
     }
   }
 
