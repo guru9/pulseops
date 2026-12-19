@@ -66,3 +66,15 @@ async def notify_with_retry(notifier: Notifier, incident: IncidentOut, retries: 
         except (ConnectionError, TimeoutError, RuntimeError) as exc:
             logger.warning("Notification attempt failed for incident %s: %s", incident.id, exc)
     return NotificationStatus.FAILED
+
+
+class RedisPubSubNotifier:
+    """Publishes incident notifications to a Redis Pub/Sub channel."""
+
+    def __init__(self, redis_client, channel: str = "ops:notifications") -> None:
+        self.redis = redis_client
+        self.channel = channel
+
+    async def notify(self, incident: IncidentOut) -> bool:
+        await self.redis.publish(self.channel, incident.model_dump_json())
+        return True
