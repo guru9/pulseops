@@ -109,7 +109,7 @@ jobs:
   publish:
     name: 5. Publish Release (Tags)
     needs: [test, build-backend, build]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -117,4 +117,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: v0.1.${{ github.run_number }}
           generate_release_notes: true
