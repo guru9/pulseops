@@ -155,6 +155,12 @@ make sim         # Run the Python device simulator
 - **GitHub Actions CI/CD**: [PulseOps CI/CD](https://github.com/guru9/pulseops/actions) ([docs/CI_CD.md](docs/CI_CD.md))
 
 ### Screenshots
+
+#### 1. PulseOps Live Operations Dashboard (`http://localhost:4200/`)
 ![PulseOps Live Operations Dashboard](docs/screenshots/dashboard.png)
-![PulseOps Swagger UI](docs/screenshots/swagger.png)
+
+#### 2. PulseOps Dashboard — Active Rule Created (`Active Rules: 1`)
 ![PulseOps Dashboard with Active Rule](docs/screenshots/dashboard_with_rule.png)
+
+#### 3. FastAPI Swagger UI (`http://127.0.0.1:8000/docs`)
+![PulseOps Swagger UI](docs/screenshots/swagger.png)
