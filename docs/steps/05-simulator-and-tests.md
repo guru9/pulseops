@@ -21,3 +21,5 @@ cd ../backend
 .venv/bin/ruff check .
 .venv/bin/pytest -v --html=reports/test_report.html --self-contained-html
 ```
+
+> **Note:** Rules are event-driven and only evaluate against *new* incoming events. After creating a rule, run `make sim` to stream simulated telemetry and trigger `OPEN` incidents (the dashboard auto-refreshes every 3 seconds).
