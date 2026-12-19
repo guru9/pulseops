@@ -3,11 +3,15 @@ import os
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
+from app.api.events import router as events_router
+
 app = FastAPI(
     title="PulseOps API",
     version="0.1.0",
     description="Real-Time Operations & Fleet Monitoring Platform",
 )
+
+app.include_router(events_router)
 
 
 @app.get("/health", tags=["ops"])
