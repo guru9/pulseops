@@ -35,7 +35,8 @@
 
   <section style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
     <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
-      <h2 style="margin-top: 0; font-size: 18px;">Rules</h2>
+      <h2 style="margin: 0; font-size: 18px;">Rules</h2>
+      <p style="margin: 4px 0 14px; color: #64748b; font-size: 13px;">Define threshold &amp; severity rules for incoming device telemetry</p>
       <div style="display: flex; gap: 8px; margin-bottom: 16px;">
         <input [ngModel]="newRuleName()" (ngModelChange)="newRuleName.set($event)" placeholder="Rule name" style="flex: 1; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
         <input type="number" [ngModel]="newRuleThreshold()" (ngModelChange)="newRuleThreshold.set($event)" style="width: 70px; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px;" />
@@ -60,7 +61,8 @@
     </div>
 
     <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
-      <h2 style="margin-top: 0; font-size: 18px;">Incidents</h2>
+      <h2 style="margin: 0; font-size: 18px;">Incidents</h2>
+      <p style="margin: 4px 0 14px; color: #64748b; font-size: 13px;">Deduplicated alerts triggered by active rules (Acknowledge or Resolve)</p>
       @for (inc of incidents(); track inc.id) {
         <div style="padding: 10px; border-bottom: 1px solid #f1f5f9;">
           <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -84,7 +86,8 @@
   </section>
 
   <section style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-top: 24px;">
-    <h2 style="margin-top: 0; font-size: 18px;">Devices</h2>
+    <h2 style="margin: 0; font-size: 18px;">Devices</h2>
+    <p style="margin: 4px 0 14px; color: #64748b; font-size: 13px;">Live fleet status &amp; last-seen timestamps (out-of-order safe)</p>
     @for (dev of devices(); track dev.device_id) {
       <div style="padding: 8px 10px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center;">
         <span><strong>{{ dev.device_id }}</strong></span>
