@@ -146,3 +146,10 @@ make sim         # Run the Python device simulator
 - **Pytest HTML Test Report**: [backend/reports/test_report.html](backend/reports/test_report.html) (`10 passed`)
 - **Test Case Inventory**: [docs/TEST_CASES.md](docs/TEST_CASES.md)
 - **GitHub Actions CI/CD**: [PulseOps CI/CD](https://github.com/guru9/pulseops/actions) ([docs/CI_CD.md](docs/CI_CD.md))
+
+### Local Frontend Setup & Serve (Angular)
+```bash
+cd frontend
+npm ci
+npm start        # Serves dashboard at http://localhost:4200/
+```
